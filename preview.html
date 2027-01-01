@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f7f8" />
+    <meta name="description" content="A readable, searchable view of the Awesome Hacking Resources README." />
+    <title>Awesome Hacking Resources — Field Index</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #14232e;
+        --paper: #f4f7f8;
+        --muted: #667985;
+        --line: #d5e0e4;
+        --accent: #087e78;
+        --sans: "DM Sans", "Segoe UI", sans-serif;
+        --mono: "IBM Plex Mono", ui-monospace, monospace;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      a { color: var(--accent); text-underline-offset: 0.18em; }
+      a:hover { text-decoration-thickness: 2px; }
+      a:focus-visible, button:focus-visible, input:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .topbar {
+        position: sticky;
+        z-index: 5;
+        top: 0;
+        display: flex;
+        min-height: 68px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: 1px solid var(--line);
+        background: var(--paper);
+        padding: 0.75rem clamp(1rem, 4vw, 3.5rem);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        color: var(--ink);
+        font-size: 0.9rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+      }
+      .brand-mark {
+        display: grid;
+        width: 36px;
+        height: 36px;
+        place-items: center;
+        border-radius: 9px;
+        background: var(--ink);
+        color: var(--paper);
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        letter-spacing: -0.08em;
+      }
+      .brand-meta, .eyebrow {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .source-link {
+        color: var(--ink);
+        font-size: 0.82rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .source-link:hover { color: var(--accent); }
+      .layout {
+        display: grid;
+        width: min(1440px, 100%);
+        grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+        gap: clamp(2rem, 5vw, 5.5rem);
+        margin: 0 auto;
+        padding: 2.5rem clamp(1rem, 4vw, 3.5rem) 5rem;
+      }
+      .rail {
+        position: sticky;
+        top: 96px;
+        align-self: start;
+        max-height: calc(100vh - 120px);
+        overflow: auto;
+        padding-right: 0.7rem;
+      }
+      .rail-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+      }
+      .section-count {
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.7rem;
+      }
+      .search-wrap { margin-bottom: 1.15rem; }
+      .search-label {
+        display: block;
+        margin: 0 0 0.35rem;
+        color: var(--muted);
+        font-size: 0.8rem;
+        line-height: 1.4;
+      }
+      .search {
+        width: 100%;
+        min-height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: transparent;
+        color: var(--ink);
+        font: inherit;
+        font-size: 0.88rem;
+        padding: 0.55rem 0.75rem;
+      }
+      .search::placeholder { color: var(--muted); }
+      .toc {
+        display: flex;
+        flex-direction: column;
+        gap: 0.12rem;
+        border-left: 1px solid var(--line);
+        padding-left: 0.8rem;
+      }
+      .toc a {
+        display: block;
+        border-radius: 4px;
+        color: var(--muted);
+        font-size: 0.82rem;
+        line-height: 1.4;
+        padding: 0.42rem 0.5rem;
+        text-decoration: none;
+      }
+      .toc a[data-level="3"] { padding-left: 1.15rem; font-size: 0.76rem; }
+      .toc a[hidden] { display: none; }
+      .toc a:hover, .toc a:focus-visible { background: color-mix(in srgb, var(--accent) 9%, transparent); color: var(--accent); }
+      .toc-empty { color: var(--muted); font-size: 0.8rem; }
+      .article-wrap { min-width: 0; max-width: 900px; }
+      .article-kicker {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        margin: 0 0 1.25rem;
+      }
+      .article-kicker::before {
+        width: 24px;
+        height: 2px;
+        background: var(--accent);
+        content: "";
+      }
+      .article {
+        overflow-wrap: anywhere;
+        color: var(--ink);
+      }
+      .article h1:not(.source-mark) {
+        margin: 0 0 1.25rem;
+        font-size: clamp(2.2rem, 5vw, 4rem);
+        font-weight: 700;
+        letter-spacing: -0.055em;
+        line-height: 1.08;
+        text-wrap: balance;
+      }
+      .article h2 {
+        margin: 3.2rem 0 1rem;
+        border-top: 1px solid var(--line);
+        padding-top: 1.1rem;
+        font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+        letter-spacing: -0.035em;
+        line-height: 1.25;
+        scroll-margin-top: 100px;
+        text-wrap: pretty;
+      }
+      .article h3 {
+        margin: 2rem 0 0.75rem;
+        color: var(--accent);
+        font-size: 1.08rem;
+        letter-spacing: -0.015em;
+        line-height: 1.4;
+        scroll-margin-top: 100px;
+      }
+      .article p, .article ul, .article ol, .article blockquote { margin: 0 0 1.15rem; }
+      .article ul, .article ol { padding-left: 1.4rem; }
+      .article li { margin: 0.3rem 0; padding-left: 0.2rem; }
+      .article li::marker { color: var(--accent); }
+      .article blockquote {
+        border-left: 3px solid var(--accent);
+        color: var(--muted);
+        padding: 0.2rem 0 0.2rem 1rem;
+      }
+      .article table {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        border-collapse: collapse;
+        margin: 1.5rem 0 2rem;
+        font-size: 0.91rem;
+      }
+      .article th, .article td {
+        border-bottom: 1px solid var(--line);
+        padding: 0.7rem 0.85rem;
+        text-align: left;
+        vertical-align: top;
+      }
+      .article th { color: var(--muted); font-family: var(--mono); font-size: 0.73rem; font-weight: 500; text-transform: uppercase; }
+      .article tr:hover td { background: color-mix(in srgb, var(--accent) 5%, transparent); }
+      .article code, .article pre { font-family: var(--mono); font-size: 0.88em; }
+      .article code { border-radius: 4px; background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0.12em 0.3em; }
+      .article pre { overflow: auto; border: 1px solid var(--line); border-radius: 8px; padding: 1rem; }
+      .article pre code { background: transparent; padding: 0; }
+      .article img { max-width: 100%; height: auto; vertical-align: middle; }
+      .article hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
+      .source-mark { display: none; }
+      .back-top {
+        display: inline-flex;
+        margin-top: 1rem;
+        color: var(--muted);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        text-decoration: none;
+      }
+      .status {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        color: var(--muted);
+        padding: 1rem;
+      }
+      .status[hidden] { display: none; }
+      .footer {
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.8rem;
+        padding: 1.2rem clamp(1rem, 4vw, 3.5rem);
+        text-align: center;
+      }
+      @media (max-width: 760px) {
+        .topbar { min-height: 60px; }
+        .brand-meta { display: none; }
+        .layout { grid-template-columns: 1fr; gap: 2rem; padding-top: 1.4rem; }
+        .rail { position: static; max-height: none; padding: 0; }
+        .toc { display: grid; max-height: 220px; grid-auto-columns: minmax(0, 1fr); grid-template-columns: repeat(2, minmax(0, 1fr)); overflow: auto; }
+        .article h1:not(.source-mark) { font-size: clamp(2rem, 10vw, 3rem); }
+        .source-link { font-size: 0.76rem; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Awesome Hacking Resources, back to top">
+        <span class="brand-mark" aria-hidden="true">AHR</span>
+        <span>Field Index <span class="brand-meta">/ README edition</span></span>
+      </a>
+      <a class="source-link" href="https://github.com/m-dawood827/Awesome-Hacking-Resources" target="_blank" rel="noopener noreferrer">Open repository ↗</a>
+    </header>
+    <div class="layout" id="top">
+      <aside class="rail" aria-label="README navigation">
+        <div class="rail-heading">
+          <span class="eyebrow">On this page</span>
+          <span class="section-count" id="section-count"></span>
+        </div>
+        <div class="search-wrap">
+          <label class="search-label" for="section-search">Filter sections</label>
+          <input class="search" id="section-search" type="search" placeholder="Find a section…" autocomplete="off" />
+        </div>
+        <nav class="toc" id="toc" aria-label="README sections"></nav>
+      </aside>
+      <main class="article-wrap">
+        <p class="article-kicker eyebrow">Curated security learning resources</p>
+        <p class="status" id="status" role="status" aria-live="polite">Loading the README…</p>
+        <article class="article" id="readme" aria-label="Awesome Hacking Resources README"></article>
+      </main>
+    </div>
+    <footer class="footer">Rendered from the repository README · refresh to load the latest version</footer>
+    <script type="module">
+      import { marked } from "https://cdn.jsdelivr.net/npm/marked@15.0.12/lib/marked.esm.js";
+      import DOMPurify from "https://cdn.jsdelivr.net/npm/dompurify@3.2.6/+esm";
+
+      const article = document.querySelector("#readme");
+      const status = document.querySelector("#status");
+      const toc = document.querySelector("#toc");
+      const search = document.querySelector("#section-search");
+      const sectionCount = document.querySelector("#section-count");
+
+      const slugify = (value) => value
+        .normalize("NFKD")
+        .toLowerCase()
+        .replace(/[\uFE0E\uFE0F]/g, "")
+        .replace(/[^\p{L}\p{N}\s-]/gu, "")
+        .trim()
+        .replace(/[\s-]+/g, "-") || "section";
+
+      const renderNavigation = () => {
+        const headings = [...article.querySelectorAll("h2, h3")];
+        const used = new Map();
+        const fragments = new Map();
+
+        headings.forEach((heading) => {
+          const base = slugify(heading.textContent);
+          const index = used.get(base) || 0;
+          used.set(base, index + 1);
+          const id = index ? `${base}-${index}` : base;
+          heading.id = id;
+          fragments.set(base, id);
+          fragments.set(`-${base}`, id);
+        });
+
+        article.querySelectorAll('a[href^="#"]').forEach((link) => {
+          const fragment = decodeURIComponent(link.getAttribute("href").slice(1)).toLowerCase();
+          const target = fragments.get(fragment);
+          if (target) link.setAttribute("href", `#${target}`);
+        });
+
+        toc.replaceChildren();
+        headings.forEach((heading) => {
+          const link = document.createElement("a");
+          link.href = `#${heading.id}`;
+          link.dataset.level = heading.tagName === "H3" ? "3" : "2";
+          link.textContent = heading.textContent
+            .replace(/[\p{Extended_Pictographic}\uFE0E\uFE0F]/gu, "")
+            .replace(/\s+/g, " ")
+            .trim();
+          toc.append(link);
+        });
+        sectionCount.textContent = String(headings.length).padStart(2, "0");
+      };
+
+      search.addEventListener("input", () => {
+        const query = search.value.trim().toLocaleLowerCase();
+        let visible = 0;
+        toc.querySelectorAll("a").forEach((link) => {
+          const matches = link.textContent.toLocaleLowerCase().includes(query);
+          link.hidden = !matches;
+          if (matches) visible += 1;
+        });
+        let empty = toc.querySelector(".toc-empty");
+        if (!visible) {
+          if (!empty) {
+            empty = document.createElement("span");
+            empty.className = "toc-empty";
+            empty.textContent = "No matching sections";
+            toc.append(empty);
+          }
+        } else {
+          empty?.remove();
+        }
+      });
+
+      try {
+        const response = await fetch("/README.md", { headers: { Accept: "text/markdown, text/plain" } });
+        if (!response.ok) throw new Error(`README request failed (${response.status})`);
+        const source = await response.text();
+        const rendered = marked.parse(source, { gfm: true, breaks: false });
+        article.innerHTML = DOMPurify.sanitize(rendered, {
+          ALLOWED_URI_REGEXP: /^(?:(?:https?|mailto):|\/|#)/i,
+        });
+        const firstHeading = article.querySelector("h1");
+        if (firstHeading && !firstHeading.textContent.trim()) firstHeading.classList.add("source-mark");
+        article.querySelectorAll('a[href^="http"]').forEach((link) => {
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        });
+        renderNavigation();
+        status.hidden = true;
+      } catch (error) {
+        status.textContent = "The README could not be loaded. Refresh to try again.";
+        status.setAttribute("data-error", "true");
+        console.error("README rendering failed:", error);
+      }
+    </script>
+  </body>
+</html>
